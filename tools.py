@@ -13,6 +13,9 @@ attribute_map = {
     "n": "NoThrow",
     "c": "Const",
     "t": "CustomTypeChecking",
+    "r": "NoReturn",
+    "j": "ReturnsTwice",
+    "h": "RequireDeclaration",
 }
 
 
@@ -72,9 +75,6 @@ def split_parameters(original: str) -> list:
     # MIGHT NOT NEED THIS FUNCTION until repetition apperas
 
 
-# TODO, use the attributes to group functions
-
-
 def process_file(filepath: str) -> list:
     file = open(filepath)
     lines = file.readlines()
@@ -99,34 +99,10 @@ def translate_block(block: list) -> dict:
     attribute_to_signatures = {}
     for line in block:
         attribute, signature = translate_signature(line)
-        existing_signatures = attribute_to_signatures.get(attribute, set())
-        existing_signatures.add(signature)
+        existing_signatures = attribute_to_signatures.get(attribute, [])
+        existing_signatures.append(signature)
         attribute_to_signatures[attribute] = existing_signatures
     return attribute_to_signatures
-
-
-def convert_signatures_to_strings(block: dict):
-    # formatted_string = ""
-    # for raw_attributes, signatures in block:
-    #    attributes = translate_attributes(raw_attributes)
-    #    attributes_str = ""
-    #    for attribute in attributes:
-    #        attributes_str += attribute + ", "
-    #    formatted_string = f"let Attributes = [{attributes_str[:-2]}] in "
-
-    #    signatures_str = "{\n"
-    #    for signature in signatures:
-    #        signatures_str += f"\t{signature}\n"
-    #    signatures_str += "}"
-    #    print(f"formatted signature str is {signatures_str}")
-    #    formatted_string += signatures_str
-
-    # print(f"The return string is {formatted_string}")
-    # return formatted_string
-    return 'let Attributes = [NoThrow, Const] in {\n\tdef rbit : AArch64Builtin<"uint (uint)">;\n\tdef rbit64 : AArch64Builtin<"uint64_t (uint64_t)">;\n\tdef cls : AArch64Builtin<"uint (uint32_t)">;\n\tdef cls64 : AArch64Builtin<"uint (uint64_t)">;\n\tdef clz : AArch64Builtin<"uint (uint32_t)">;\n\tdef clz64 : AArch64Builtin<"uint (uint64_t)">;\n}'
-
-
-# TODO might need a separate function to format attributes, and then a separate function to format signatures
 
 
 def convert_attr_to_str(raw_attributes: str) -> str:
@@ -140,5 +116,23 @@ def convert_attr_to_str(raw_attributes: str) -> str:
     return ""
 
 
-def convert_sigs_to_str(signatures: set) -> str:
-    return '\tdef rbit : AArch64Builtin<"uint (uint)">;\n\tdef rbit64 : AArch64Builtin<"uint64_t (uint64_t)">;\n\tdef cls : AArch64Builtin<"uint (uint32_t)">;\n\tdef cls64 : AArch64Builtin<"uint (uint64_t)">;\n\tdef clz : AArch64Builtin<"uint (uint32_t)">;\n\tdef clz64 : AArch64Builtin<"uint (uint64_t)">;\n'
+def convert_sigs_to_str(signatures: list) -> str:
+    formatted_signatures = ""
+    for signature in signatures:
+        formatted_signatures += f"\t{signature}\n"
+    return formatted_signatures
+
+
+def convert_attr_sig_mapping_to_strings(block: dict):
+    formatted_str = ""
+    for attributes, signatures in block.items():
+        if attributes:
+            formatted_attr = convert_attr_to_str(attributes)
+            formatted_sigs = convert_sigs_to_str(signatures)
+            formatted_str += f"let Attributes = {formatted_attr} in "
+            formatted_str += "{\n" + formatted_sigs + "}\n"
+        else:
+            formatted_sigs = convert_sigs_to_str(signatures)
+            formatted_str += formatted_sigs.replace("\t", "")
+    print(f"formatted_str is {formatted_str}")
+    return formatted_str

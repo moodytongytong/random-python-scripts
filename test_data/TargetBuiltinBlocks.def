@@ -1,0 +1,24 @@
+// Memory Tagging Extensions (MTE)
+TARGET_BUILTIN(__builtin_arm_irg, "v*v*Ui", "t", "mte")
+TARGET_BUILTIN(__builtin_arm_addg, "v*v*Ui", "t", "mte")
+TARGET_BUILTIN(__builtin_arm_gmi, "Uiv*Ui", "t", "mte")
+TARGET_BUILTIN(__builtin_arm_ldg, "v*v*", "t", "mte")
+
+TARGET_BUILTIN(__builtin_arm_jcvt, "Zid", "nc", "v8.3a")
+
+// Memory Operations
+TARGET_BUILTIN(__builtin_arm_mops_memset_tag, "v*v*iz", "", "mte,mops")
+
+
+// System Registers
+BUILTIN(__builtin_arm_rsr, "UiCc*", "nc")
+BUILTIN(__builtin_arm_rsr64, "WUiCc*", "nc")
+TARGET_BUILTIN(__builtin_arm_rsr128, "LLLUiCc*", "nc", "d128")
+BUILTIN(__builtin_arm_rsrp, "v*Cc*", "nc")
+BUILTIN(__builtin_arm_wsr, "vCc*Ui", "nc")
+BUILTIN(__builtin_arm_wsr64, "vCc*WUi", "nc")
+TARGET_BUILTIN(__builtin_arm_wsr128, "vCc*LLLUi", "nc", "d128")
+BUILTIN(__builtin_arm_wsrp, "vCc*Cv*", "nc")
+
+// CRC32
+TARGET_BUILTIN(__builtin_arm_crc32b, "UiUiUc", "nc", "crc")

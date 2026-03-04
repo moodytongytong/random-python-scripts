@@ -359,9 +359,6 @@ def test_groups_of_attributes_features_and_signatures_correctly_formatted_into_s
     expected_output_4 = 'def crc32b : AArch64TargetBuiltin<"unsigned int (unsigned int, unsigned char)"> {\n\tlet Attributes = [Nothrow, Const];\n\tlet Features = "crc";\n}\n\n'
     #assert convert_attr_sig_mapping_to_strings(input_4) == expected_output_4
 
-#TODO go through examples and add more prototypes to the map
-#TODO need to work with TARGET_BUILTIN, LANGBUILTIN, TARGET_HEADER_BUILTIN (the name uses a different prefix)
-
 def test_groups_of_attributes_lang_and_signatures_correctly_formatted_into_strings():
     filepath = "test_data/LangBuiltinBlocks.def"
     blocks = process_file(filepath)
@@ -382,17 +379,3 @@ def test_successfully_write_translation_to_file():
     source = "test_data/BuiltinsAArch64_latest_march.def"
     destination = "test_output/latest_march.td"
     translate_from_and_write_to(source, destination)
-
-
-# MORE TESTS ON THE STRANGE PROTOTYPES
-#TARGET_HEADER_BUILTIN(_InterlockedDecrement16_rel, "ssD*",     "nh", INTRIN_H, ALL_MS_LANGUAGES, "")
-#TARGET_HEADER_BUILTIN(_InterlockedDecrement_acq,   "NiNiD*",   "nh", INTRIN_H, ALL_MS_LANGUAGES, "")
-# TODO the flipping only happens to D and C. D appears quite often, so maybe try to get the code to process it
-
-# Notes
-'''
-The top of the original file explains what the additional fields mean.
-Use the BuiltinBase file to find out what the lang and feature items look like
-Take a look at previous examples to figure out how to incorporate feature and lang items into the translation
-Manually translate a few and verify with Kai at the next session
-'''

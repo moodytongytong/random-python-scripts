@@ -28,15 +28,15 @@ def test_translate_prototype_with_pointers():
     assert translate_prototype("Uiv*Ui") == "unsigned int (void *, unsigned int)"
 
 def test_translate_prototype_with_reversed_notations():
-    assert translate_prototype("UicC*") == "unsigned int (const char *)"
-    assert translate_prototype("ssD*") == "short (volatile short *)"
-    assert translate_prototype("LLiLLiD*") == "long long int (volatile long long int *)"
-    assert translate_prototype("NiNiD*") == "msint32_t (volatile msint32_t *)"
+    assert translate_prototype("UicC*") == "unsigned int (char const *)"
+    assert translate_prototype("ssD*") == "short (short volatile *)"
+    assert translate_prototype("LLiLLiD*") == "long long int (long long int volatile *)"
+    assert translate_prototype("NiNiD*") == "msint32_t (msint32_t volatile *)"
 
 def test_translate_strange_prototypes_correctly():
     assert translate_prototype("UcUNi*UNi") == "unsigned char (msuint32_t *, msuint32_t)"
     assert translate_prototype("vv*CWUi*") == "void (void *, const uint64_t *)"
-    assert translate_prototype("vCv*WUi*") == "void (const void *, uint64_t *)"
+    assert translate_prototype("vCv*WUi*") == "void (void const *, uint64_t *)"
     assert translate_prototype("v*v*D*v*") == "void * (void * volatile *, void *)"
 
 def test_translate_attribute_maps_correctly():
@@ -134,7 +134,7 @@ def test_translate_TARGET_HEADER_BUILTIN_signature_correctly():
     assert bitScanForward_lang == "ALL_MS_LANGUAGES"
     assert bitScanForward_signature == expected_output_bitScanForward
 
-    expected_output_1 = 'def _InterlockedExchangeAdd_acq : AArch64NoPrefixTargetLibBuiltin<"msint32_t (volatile msint32_t *, msint32_t)">;'
+    expected_output_1 = 'def _InterlockedExchangeAdd_acq : AArch64NoPrefixTargetLibBuiltin<"msint32_t (msint32_t volatile *, msint32_t)">;'
     original_1 = 'TARGET_HEADER_BUILTIN(_InterlockedExchangeAdd_acq, "NiDNi*Ni", "nh", INTRIN_H, ALL_MS_LANGUAGES, "")'
     bitScanForward_attribute, bitScanForward_header, bitScanForward_lang, bitScanForward_feature, bitScanForward_signature = translate_signature(original_1)
     assert bitScanForward_feature == ""
@@ -235,20 +235,20 @@ def test_a_block_is_translated_and_grouped_by_attributes_and_features():
         {
             "attributes": "nc",
             "signatures": [
-                'def rsr : AArch64Builtin<"unsigned int (const char *)">;',
-                'def rsr64 : AArch64Builtin<"uint64_t (const char *)">;',
-                'def rsrp : AArch64Builtin<"void * (const char *)">;',
-                'def wsr : AArch64Builtin<"void (const char *, unsigned int)">;',
-                'def wsr64 : AArch64Builtin<"void (const char *, uint64_t)">;',
-                'def wsrp : AArch64Builtin<"void (const char *, const void *)">;',
+                'def rsr : AArch64Builtin<"unsigned int (char const *)">;',
+                'def rsr64 : AArch64Builtin<"uint64_t (char const *)">;',
+                'def rsrp : AArch64Builtin<"void * (char const *)">;',
+                'def wsr : AArch64Builtin<"void (char const *, unsigned int)">;',
+                'def wsr64 : AArch64Builtin<"void (char const *, uint64_t)">;',
+                'def wsrp : AArch64Builtin<"void (char const *, void const *)">;',
             ],
         },
         {
             "attributes": "nc",
             "features": "d128",
             "signatures": [
-                'def rsr128 : AArch64TargetBuiltin<"__uint128_t (const char *)">;',
-                'def wsr128 : AArch64TargetBuiltin<"void (const char *, __uint128_t)">;',
+                'def rsr128 : AArch64TargetBuiltin<"__uint128_t (char const *)">;',
+                'def wsr128 : AArch64TargetBuiltin<"void (char const *, __uint128_t)">;',
             ],
         },
     ]
@@ -293,8 +293,8 @@ def test_a_block_is_translated_and_grouped_by_attributes_lang_headers():
             "signatures": [
                 'def _BitScanForward : AArch64NoPrefixTargetLibBuiltin<"unsigned char (msuint32_t *, msuint32_t)">;',
                 'def _BitScanReverse : AArch64NoPrefixTargetLibBuiltin<"unsigned char (msuint32_t *, msuint32_t)">;',
-                'def _InterlockedExchangeAdd_acq : AArch64NoPrefixTargetLibBuiltin<"msint32_t (volatile msint32_t *, msint32_t)">;',
-                'def _InterlockedExchangeAdd_rel : AArch64NoPrefixTargetLibBuiltin<"msint32_t (volatile msint32_t *, msint32_t)">;',
+                'def _InterlockedExchangeAdd_acq : AArch64NoPrefixTargetLibBuiltin<"msint32_t (msint32_t volatile *, msint32_t)">;',
+                'def _InterlockedExchangeAdd_rel : AArch64NoPrefixTargetLibBuiltin<"msint32_t (msint32_t volatile *, msint32_t)">;',
             ],
         },
     ]
@@ -375,12 +375,12 @@ def test_groups_of_attributes_header_lang_features_and_signatures_correctly_form
     blocks = process_file(filepath)
     input_0 = translate_block(blocks[0])
 
-    expected_output_0 = 'let Attributes = [NoThrow, RequireDeclaration], Languages = "ALL_MS_LANGUAGES", Header = "intrin.h" in {\n\tdef _BitScanForward : AArch64NoPrefixTargetLibBuiltin<"unsigned char (msuint32_t *, msuint32_t)">;\n\tdef _BitScanReverse : AArch64NoPrefixTargetLibBuiltin<"unsigned char (msuint32_t *, msuint32_t)">;\n\tdef _InterlockedExchangeAdd_acq : AArch64NoPrefixTargetLibBuiltin<"msint32_t (volatile msint32_t *, msint32_t)">;\n\tdef _InterlockedExchangeAdd_rel : AArch64NoPrefixTargetLibBuiltin<"msint32_t (volatile msint32_t *, msint32_t)">;\n}\n\n'
+    expected_output_0 = 'let Attributes = [NoThrow, RequireDeclaration], Languages = "ALL_MS_LANGUAGES", Header = "intrin.h" in {\n\tdef _BitScanForward : AArch64NoPrefixTargetLibBuiltin<"unsigned char (msuint32_t *, msuint32_t)">;\n\tdef _BitScanReverse : AArch64NoPrefixTargetLibBuiltin<"unsigned char (msuint32_t *, msuint32_t)">;\n\tdef _InterlockedExchangeAdd_acq : AArch64NoPrefixTargetLibBuiltin<"msint32_t (msint32_t volatile *, msint32_t)">;\n\tdef _InterlockedExchangeAdd_rel : AArch64NoPrefixTargetLibBuiltin<"msint32_t (msint32_t volatile *, msint32_t)">;\n}\n\n'
     assert convert_attr_sig_mapping_to_strings(input_0) == expected_output_0
 
 def test_successfully_write_translation_to_file():
-    source = "test_data/original.def"
-    destination = "test_output/original.td"
+    source = "test_data/BuiltinsAArch64_latest_march.def"
+    destination = "test_output/latest_march.td"
     translate_from_and_write_to(source, destination)
 
 

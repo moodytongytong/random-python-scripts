@@ -2,7 +2,7 @@ function_prefix = "__builtin_arm_"
 
 prototype_map = {
     "v": "void",
-    #"v*": "void *",
+    "v*": "void *",
     ".": "...",
     "i": "int",
     "d": "double",
@@ -13,7 +13,7 @@ prototype_map = {
     "Ui": "unsigned int",
     "Us": "unsigned short",
     "Uc": "unsigned char",
-    #"UIs": "const unsigned short", # NEED TO VERIFY THIS
+    "UIs": "unsigned _Constant short", # NEED TO VERIFY THIS
     "CUi": "const unsigned int",
     "WUi": "uint64_t",
     "ZUi": "uint32_t",
@@ -22,10 +22,10 @@ prototype_map = {
     "UNi": "msuint32_t",
     "SNi": "signed msint32_t",
     "Ni": "msint32_t",
-    "Cc": "const char",
-    "DNi": "volatile msint32_t",
+    "Cc": "char const",
+    "DNi": "msint32_t volatile",
     "CWUi": "const uint64_t",
-    "Cv": "const void",
+    "Cv": "void const",
     "LLi": "long long int",
     "LLLUi": "__uint128_t",
     "ULLi": "unsigned long long int",
@@ -34,6 +34,7 @@ prototype_map = {
 
 attribute_map = {
     "n": "NoThrow",
+    "r": "NoReturn",
     "c": "Const",
     "t": "CustomTypeChecking",
     "r": "NoReturn",
@@ -50,11 +51,9 @@ header_map = {
 def translate_prototype(original: str):
     chars = list(original)
     raw_types = []
-    #types = []
     long_prototype = ""
     for c in chars:
         if c == "*":
-            #types[-1] += " *"
             long_prototype += "*"
             if long_prototype == "C*" or long_prototype == "D*":
                 raw_types[-1] += long_prototype
@@ -67,21 +66,16 @@ def translate_prototype(original: str):
             continue
         raw_types.append(long_prototype + c)
         long_prototype = ""
-    #types.append(prototype_map[long_prototype + c])
     types = []
     for raw_type in raw_types:
         if "C*" in raw_type:
-            types.append("const " + prototype_map[raw_type[:-2]] + " *")
+            types.append(prototype_map[raw_type[:-2]] + " const *")
         elif "D*" in raw_type:
-            if raw_type[:-2] == "v*":
-                types.append("void * volatile *")
-            else:
-                types.append("volatile " + prototype_map[raw_type[:-2]] + " *")
+            types.append(prototype_map[raw_type[:-2]] + " volatile *")
         elif "*" in raw_type:
             types.append(prototype_map[raw_type[:-1]] + " *")
         else:
             types.append(prototype_map[raw_type])
-    #types = [prototype_map[raw_type] for raw_type in raw_types]
     prototype_output = types[0]
     types.pop(0)
     prototype_input = ""
@@ -169,13 +163,6 @@ def translate_BUILTIN_parameters(original: str) -> str:
     translated_prototype = translate_prototype(prototype)
     signature_new = f'def {function_name} : AArch64Builtin<"{translated_prototype}">;'
     return attribute, signature_new
-
-
-def split_parameters(original: str) -> list:
-    parameters = []
-    raw_params = original.split(",")
-    return parameters
-    # MIGHT NOT NEED THIS FUNCTION until repetition apperas
 
 
 def process_file(filepath: str) -> list:

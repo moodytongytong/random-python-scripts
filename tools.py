@@ -40,6 +40,7 @@ attribute_map = {
     "r": "NoReturn",
     "j": "ReturnsTwice",
     "h": "RequireDeclaration",
+    "i": "RuntimeLibraryFunction",
 }
 
 header_map = {

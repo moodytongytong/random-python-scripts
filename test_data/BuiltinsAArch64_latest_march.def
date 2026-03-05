@@ -26,7 +26,7 @@
 #endif
 
 // In libgcc
-//BUILTIN(__clear_cache, "vv*v*", "i")
+BUILTIN(__clear_cache, "vv*v*", "i")
 
 BUILTIN(__builtin_arm_ldrex, "v.", "t")
 BUILTIN(__builtin_arm_ldaex, "v.", "t")

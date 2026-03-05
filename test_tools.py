@@ -379,3 +379,6 @@ def test_successfully_write_translation_to_file():
     source = "test_data/BuiltinsAArch64_latest_march.def"
     destination = "test_output/latest_march.td"
     translate_from_and_write_to(source, destination)
+
+
+# Add another test for __clear_cache to include AArch64NoPrefixBuiltin

@@ -118,7 +118,7 @@ def translate_signature(original: str) -> str:
             return attribute, header, lang, feature, translation
 
 def translate_TARGET_HEADER_BUILTIN_parameters(original: str):
-    splits = original.split(", ")
+    splits = [s.strip() for s in original.split(",")]
     function_name = splits[0].replace(function_prefix, "")  # REPLACE ISN'T NEEDED?
     prototype = splits[1].strip()[1:-1]
     attribute = splits[2].strip()[1:-1]
@@ -133,7 +133,7 @@ def translate_TARGET_HEADER_BUILTIN_parameters(original: str):
     pass
 
 def translate_LANGBUILTIN_parameters(original: str):
-    splits = original.split(", ")
+    splits = [s.strip() for s in original.split(",")]
     function_name = splits[0].replace(function_prefix, "")  # REPLACE ISN'T NEEDED?
     prototype = splits[1].strip()[1:-1]
     attribute = splits[2][1:-1]
@@ -144,7 +144,7 @@ def translate_LANGBUILTIN_parameters(original: str):
     return attribute, lang, signature_new
 
 def translate_TARGET_BUILTIN_parameters(original: str):
-    splits = original.split(", ")
+    splits = [s.strip() for s in original.split(",")]
     function_name = splits[0].replace(function_prefix, "")
     prototype = splits[1].strip()[1:-1]
     attribute = splits[2][1:-1]
@@ -156,7 +156,7 @@ def translate_TARGET_BUILTIN_parameters(original: str):
 
 
 def translate_BUILTIN_parameters(original: str) -> str:
-    splits = original.split(",")
+    splits = [s.strip() for s in original.split(",")]
     function_name = splits[0].replace(function_prefix, "")
     prototype = splits[1][2:-1]
     attribute = splits[2][2:-1]

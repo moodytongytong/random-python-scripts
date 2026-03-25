@@ -1,3 +1,4 @@
+arch = ""
 function_prefix = "__builtin_arm_"
 
 prototype_map = {
@@ -315,4 +316,18 @@ def translate_from_and_write_to(source : str, dest : str):
             info = translate_block(block)
             translation = convert_attr_sig_mapping_to_strings(info)
             destination_file.write(translation)
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Translate builtin definitions from source to destination file")
+    parser.add_argument("-arch", type=str, help="Architecture specification (optional)")
+    parser.add_argument("source", type=str, help="Source file path")
+    parser.add_argument("destination", type=str, help="Destination file path")
+
+    args = parser.parse_args()
+
+    arch = args.arch
+
+    translate_from_and_write_to(args.source, args.destination)
 
